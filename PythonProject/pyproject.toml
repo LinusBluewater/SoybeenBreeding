@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "soygp"
+version = "1.0.0"
+description = "大豆基因组育种辅助系统: 基因组预测 / GWAS / 亲本选择"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "scikit-learn==1.7.2",
+    "statsmodels",
+    "openpyxl",
+]
+
+[project.optional-dependencies]
+xgb = ["xgboost"]
+
+[project.scripts]
+soygp = "soygp.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["soygp*"]
