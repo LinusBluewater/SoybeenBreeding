@@ -18,7 +18,9 @@
 """
 import os
 import pickle
+import hashlib
 import warnings
+from datetime import datetime
 import numpy as np
 import pandas as pd
 import sklearn
@@ -49,11 +51,11 @@ MODEL_DIR = "outputs/models"
 PREP_DIR = "outputs/preprocessors"
 
 
-def clean_iqr(vals):
-    """3×IQR 异常值清洗"""
+def iqr_mask(vals, k=3.0):
+    """3×IQR 异常值掩码 (直接返回布尔掩码, 避免值成员判断的歧义)"""
     q1, q3 = np.percentile(vals.dropna(), [25, 75])
     iqr = q3 - q1
-    return vals[(vals >= q1 - 3 * iqr) & (vals <= q3 + 3 * iqr)]
+    return (vals >= q1 - k * iqr) & (vals <= q3 + k * iqr) & vals.notna()
 
 
 def load_year_means(fname, sheet, header, id_col, col_map):
@@ -66,8 +68,7 @@ def load_year_means(fname, sheet, header, id_col, col_map):
         if col not in df.columns:
             continue
         v = pd.to_numeric(df[col], errors="coerce")
-        v_clean = clean_iqr(v)
-        mask = v.isin(v_clean) & v.notna()
+        mask = iqr_mask(v)
         sub = pd.DataFrame({"num": nums, "y": v}).loc[mask.values].dropna()
         sub["num"] = sub["num"].astype(int)
         result[trait] = sub.groupby("num")["y"].mean()
@@ -119,10 +120,13 @@ def main():
     valid_nums = [n for n in common if n in set(geno_nums)]
     print(f"  有基因型+两年表型: {len(valid_nums)} 品种")
 
-    # 保存 SNP 列表
+    # 保存 SNP 列表 + 计算指纹 (供预测时校验模型与 SNP 列表匹配)
     os.makedirs("outputs", exist_ok=True)
+    snp_list_str = "\n".join(geno.columns)
     with open("outputs/final_snp_list.txt", "w") as f:
-        f.write("\n".join(geno.columns))
+        f.write(snp_list_str)
+    snp_md5 = hashlib.md5(snp_list_str.encode()).hexdigest()
+    print(f"  SNP 列表指纹 (md5前8位): {snp_md5[:8]}")
 
     # ---- 4. 逐性状训练 + 保存 ----
     os.makedirs(MODEL_DIR, exist_ok=True)
@@ -157,8 +161,19 @@ def main():
         model.fit(X, y)
 
         model_path = os.path.join(MODEL_DIR, f"final_{trait}.pkl")
+        meta = {
+            "model": model,
+            "sklearn_version": sklearn.__version__,
+            "snp_md5": snp_md5,          # SNP 列表指纹, 预测时校验
+            "n_snp": len(geno.columns),
+            "n_train": len(y),
+            "cv_r2": float(r2_cv),
+            "cv_r": float(r_cv),
+            "alpha": int(best_alpha),
+            "trained_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        }
         with open(model_path, "wb") as f:
-            pickle.dump({"model": model, "sklearn_version": sklearn.__version__}, f)
+            pickle.dump(meta, f)
 
         prep_path = os.path.join(PREP_DIR, f"final_{trait}.pkl")
         with open(prep_path, "wb") as f:

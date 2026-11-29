@@ -14,6 +14,11 @@ SoyNAM 数据训练卷积神经网络 (CNN) 预测表型
 对比基准: Ridge (rrBLUP) 在同样拆分下 yield 测试 r=0.756
 """
 import os
+
+# 环境变量必须在导入 tensorflow 之前设置, 否则不生效
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
+os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
+
 import warnings
 import numpy as np
 import pandas as pd
@@ -30,10 +35,6 @@ from tensorflow.keras.layers import (Conv1D, MaxPooling1D, GlobalAveragePooling1
                                      Dense, Dropout, Input)
 
 from src.blup import extract_blup
-
-# 环境变量 (本地 Windows TF DLL 兼容)
-os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
-os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
 
 SEED = 42
 tf.random.set_seed(SEED)
