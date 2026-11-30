@@ -6,15 +6,54 @@
 
 ## 一、功能总览
 
-| 功能 | 命令 | 说明 |
+| 功能 | 命令行 | 图形界面 |
 |---|---|---|
-| 状态检查 | `soygp info` | 查看模型、SNP 列表、训练指标 |
-| 性状预测 | `soygp predict` | 新品种基因型（VCF/CSV）→ 6 性状预测值（可选区间） |
-| 模型训练 | `soygp train` | 考种表 + 基因型 → 训练并保存模型 |
-| 关联分析 | `soygp gwas` | TASSEL MLM → 显著位点（FDR 校正） |
-| 亲本设计 | `soygp design` | 多目标（育种值+互补性+遗传距离）推荐杂交组合 |
+| 状态检查 | `soygp info` | 「系统状态」页 |
+| 性状预测 | `soygp predict` | 「性状预测」页（上传 VCF/CSV） |
+| 模型训练 | `soygp train` | 「模型训练」页 |
+| 关联分析 | `soygp gwas` | 「GWAS」页 |
+| 亲本设计 | `soygp design` | 「亲本设计」页（滑块调权重） |
 
 性状：`百粒重、荚数、粒数、单株粒重、株高、节数`
+
+---
+
+## 一·B 图形界面（推荐给非编程用户）
+
+### 启动
+
+```bash
+# Linux / macOS
+./run_gui.sh                    # 默认 http://localhost:8501
+PORT=8600 ./run_gui.sh          # 自定义端口
+
+# Windows
+conda activate soygp
+run_gui.bat
+
+# 或直接
+streamlit run app.py
+```
+
+**服务器上部署**（浏览器访问）：
+
+```bash
+./run_gui.sh          # 监听 0.0.0.0:8501
+# 本地浏览器打开 http://<服务器IP>:8501
+# 或者在本地建隧道: ssh -L 8501:localhost:8501 myserver
+```
+
+### 页面
+
+| 页面 | 功能 |
+|---|---|
+| **系统状态** | 模型 CV r / alpha / 样本数 / 训练时间；显著位点数 |
+| **性状预测** | 上传 VCF 或 CSV → 6 性状预测表（可勾选 95% 区间）→ 下载 CSV；附预测分布图 |
+| **亲本设计** | 6 个性状权重滑块 → Top-N 推荐组合表 → 散点图（后代期望 vs 互补性）→ 下载 |
+| **GWAS** | 查看现有显著位点；生成 TASSEL 输入（无需 Java）；或完整运行 MLM |
+| **模型训练** | 选择基因型与性状 → 重新训练 → 展示 CV 汇总 |
+
+依赖：`pip install "streamlit>=1.30"`（或 `pip install -e ".[gui]"`）
 
 ---
 
@@ -30,7 +69,8 @@ soygp --help
 ```
 
 依赖：见 `pyproject.toml` / `environment.yaml`
-（核心：numpy, pandas, scikit-learn==1.7.2, statsmodels, openpyxl；GWAS 另需 Java + TASSEL5；XGBoost 可选）
+（核心：numpy, pandas, scikit-learn==1.7.2, statsmodels, openpyxl；
+ 图形界面：streamlit；GWAS 另需 Java + TASSEL5；XGBoost 可选）
 
 ---
 
@@ -60,7 +100,7 @@ python -m soygp predict -i 新品种.vcf --traits 百粒重 单株粒重 --ci -o
 ```
 
 **输入要求**
-- 参考基因组 **Wm82.gnm2**（自动校验 chr1 长度，gm1/其它版本会直接报错）
+- 参考基因组 **Wm82.gnm2**（自动校验 chr1 长度，gnm1/其它版本会直接报错）
 - 染色体名兼容 `1` / `chr1` / `Chr01`
 - 位点缺失 >90% 时报错；其余缺失由训练预处理器填充并报告比例
 - CSV 模式列名如 `chr1_742`
@@ -162,6 +202,8 @@ python -m soygp design --geno data/geno_600.csv -o 推荐组合.csv
 ## 六、目录结构
 
 ```
+app.py                  图形界面 (streamlit run app.py)
+run_gui.sh / .bat       图形界面启动脚本
 soygp/                  软件包
 ├── config.py           路径/性状/权重配置
 ├── genotype.py         VCF/CSV 读取, 染色体归一化, 参考基因组校验

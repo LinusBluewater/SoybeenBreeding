@@ -18,6 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 xgb = ["xgboost"]
+gui = ["streamlit>=1.30"]
 
 [project.scripts]
 soygp = "soygp.cli:main"

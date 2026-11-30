@@ -7,9 +7,11 @@ dependencies:
   - python=3.10
   - pip
 
-  - numpy
-  - pandas
-  - scipy
+  # 版本组合经实测验证 (TF 2.15 要求 numpy<2)
+  - numpy=1.26.4
+  - pandas=2.1.4
+  - scipy=1.11.4
+  - pyarrow=15.0.2       # streamlit 表格; >=17 为 numpy2 构建, 不兼容
   - scikit-learn=1.7.2
   - matplotlib
   - pillow
@@ -21,3 +23,5 @@ dependencies:
   - pip:
       - tensorflow==2.15.0
       - keras==2.15.0
+      - streamlit==1.39.1   # 图形界面 (streamlit run app.py)
+      - protobuf<5           # TF 2.15 要求 (<5), streamlit>=1.40 要求 >=5, 故用 1.39

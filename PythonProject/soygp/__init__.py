@@ -11,6 +11,34 @@
 """
 __version__ = "1.0.0"
 
+
+def _ensure_conda_libstdcxx():
+    """conda 环境未设置 LD_LIBRARY_PATH 时, 预加载环境内 libstdc++
+
+    背景: 部分 conda 环境的 activate 脚本不设置 LD_LIBRARY_PATH,
+    导致 sklearn/scipy 的 .so 链接到系统旧版 libstdc++ (缺 GLIBCXX_3.4.29)。
+    这里以 RTLD_GLOBAL 预加载环境内的 libstdc++, 使后续 imports 正常。
+    仅 Linux 生效, 加载失败时静默跳过。
+    """
+    import os
+    import sys
+    if sys.platform != "linux":
+        return
+    prefix = os.environ.get("CONDA_PREFIX")
+    if not prefix:
+        return
+    lib = os.path.join(prefix, "lib", "libstdc++.so.6")
+    if not os.path.exists(lib):
+        return
+    try:
+        import ctypes
+        ctypes.CDLL(lib, mode=ctypes.RTLD_GLOBAL)
+    except OSError:
+        pass
+
+
+_ensure_conda_libstdcxx()
+
 from .config import Config
 from .genotype import load_genotypes, load_snp_list
 from .predicting import predict_traits
