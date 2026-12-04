@@ -43,6 +43,20 @@ class Config:
     n_folds: int = 5
     seed: int = 42
 
+    def __post_init__(self):
+        """支持 SOYGP_HOME 环境变量: 指定安装目录, 使相对路径基于该目录
+
+        绿色安装包启动时会设置 SOYGP_HOME=安装目录, 从而不依赖当前工作目录。
+        """
+        base = os.environ.get("SOYGP_HOME")
+        if not base:
+            return
+        for attr in ("models_dir", "prep_dir", "snp_list", "out_dir",
+                     "geno_csv", "gwas_dir"):
+            v = getattr(self, attr)
+            if v and not os.path.isabs(v):
+                setattr(self, attr, os.path.join(base, v))
+
     def ensure_dirs(self):
         for d in (self.models_dir, self.prep_dir, self.out_dir):
             os.makedirs(d, exist_ok=True)

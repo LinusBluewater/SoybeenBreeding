@@ -241,3 +241,42 @@ python -m soygp gwas
 # 5) 设计杂交组合
 python -m soygp design --top 10
 ```
+
+---
+
+## 九、打包与分发
+
+### 构建发布包
+
+```bash
+./packaging/build_release.sh              # 产物在 dist/
+INCLUDE_DATA=0 ./packaging/build_release.sh   # 不打包考种表
+```
+
+产物：
+
+| 文件 | 说明 | 大小 |
+|---|---|---|
+| `dist/soygp-1.0.0-portable.zip` | 绿色版：含代码+模型+安装/启动脚本 | ~4 MB |
+| `dist/soygp-1.0.0-py3-none-any.whl` | pip 安装包（不含模型） | ~20 KB |
+
+### 用户安装（绿色版）
+
+1. 解压 zip
+2. `install.bat`（Windows）或 `./install.sh`（Linux/macOS）安装依赖（仅首次）
+3. `start.bat` / `./start.sh` 启动图形界面
+4. `soygp.bat info` / `./soygp.sh info` 使用命令行
+
+绿色包通过 `SOYGP_HOME` 环境变量定位模型，与当前工作目录无关。
+
+### 高级：单文件可执行程序
+
+`packaging/soygp.spec`（PyInstaller）与 `packaging/soygp_launcher.py` 提供单文件打包模板：
+
+```bash
+pip install pyinstaller
+pyinstaller packaging/soygp.spec --noconfirm
+```
+
+> 体积 300MB+ 且首次启动慢；一般分发推荐绿色版 zip。
+> Windows 安装向导可用 Inno Setup 包装绿色版目录。

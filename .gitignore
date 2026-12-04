@@ -52,3 +52,7 @@ Papers/*.pdf
 PythonProject/outputs/tassel_gwas/*.txt
 PythonProject/outputs/tassel_gwas/mlm_result*
 PythonProject/outputs/tassel_gwas/physic_kin*
+
+# 构建产物
+PythonProject/dist/
+PythonProject/build/
