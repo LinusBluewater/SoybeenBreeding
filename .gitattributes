@@ -1,0 +1,10 @@
+# 统一换行符: shell 脚本必须 LF, Windows 批处理用 CRLF
+*.sh  text eol=lf
+*.pl  text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.py  text eol=lf
+*.md  text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.txt text eol=lf

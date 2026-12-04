@@ -23,13 +23,14 @@
 1. 解压 `soygp-1.0.0-portable.zip` 到任意目录（路径不要含中文空格更稳妥）
 2. **安装依赖**（仅首次）：
    - Windows：双击 `install.bat`
-   - Linux/macOS：终端执行 `./install.sh`
+   - Linux/macOS：`bash install.sh`
+     （若提示 Permission denied，先执行 `chmod +x *.sh`）
 3. **启动图形界面**：
    - Windows：双击 `start.bat` → 浏览器打开 http://localhost:8501
-   - Linux/macOS：`./start.sh` → 浏览器打开 http://localhost:8501
+   - Linux/macOS：`bash start.sh` → 浏览器打开 http://localhost:8501
 4. **命令行使用**：
    - Windows：`soygp.bat info`
-   - Linux/macOS：`./soygp.sh info`
+   - Linux/macOS：`bash soygp.sh info`
 
 ---
 

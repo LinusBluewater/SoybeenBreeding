@@ -13,28 +13,39 @@ __version__ = "1.0.0"
 
 
 def _ensure_conda_libstdcxx():
-    """conda 环境未设置 LD_LIBRARY_PATH 时, 预加载环境内 libstdc++
+    """Linux 下预加载较新的 libstdc++ (解决 GLIBCXX_3.4.29 缺失)
 
-    背景: 部分 conda 环境的 activate 脚本不设置 LD_LIBRARY_PATH,
-    导致 sklearn/scipy 的 .so 链接到系统旧版 libstdc++ (缺 GLIBCXX_3.4.29)。
-    这里以 RTLD_GLOBAL 预加载环境内的 libstdc++, 使后续 imports 正常。
-    仅 Linux 生效, 加载失败时静默跳过。
+    背景:
+      - 部分 conda 环境的 activate 脚本不设置 LD_LIBRARY_PATH;
+      - venv 由 conda python 创建时 (绿色包), sys.prefix 指向 venv,
+        其 lib 目录没有 libstdc++, 而 sklearn/scipy 的 wheel 需要较新版本。
+    策略: 依次尝试 CONDA_PREFIX / base_prefix / sys.prefix 下的
+         libstdc++.so.6, 以 RTLD_GLOBAL 预加载。仅 Linux 生效。
     """
     import os
     import sys
     if sys.platform != "linux":
         return
-    prefix = os.environ.get("CONDA_PREFIX")
-    if not prefix:
+
+    candidates = []
+    for prefix in (os.environ.get("CONDA_PREFIX"),
+                   getattr(sys, "base_prefix", None),
+                   sys.prefix):
+        if prefix:
+            p = os.path.join(prefix, "lib", "libstdc++.so.6")
+            if os.path.exists(p) and p not in candidates:
+                candidates.append(p)
+
+    if not candidates:
         return
-    lib = os.path.join(prefix, "lib", "libstdc++.so.6")
-    if not os.path.exists(lib):
-        return
-    try:
-        import ctypes
-        ctypes.CDLL(lib, mode=ctypes.RTLD_GLOBAL)
-    except OSError:
-        pass
+
+    import ctypes
+    for lib in candidates:
+        try:
+            ctypes.CDLL(lib, mode=ctypes.RTLD_GLOBAL)
+            break
+        except OSError:
+            continue
 
 
 _ensure_conda_libstdcxx()

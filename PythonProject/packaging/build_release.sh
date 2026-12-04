@@ -2,8 +2,8 @@
 # 构建 soygp 发布包 (wheel + 绿色版 zip)
 #
 # 用法:
-#   ./packaging/build_release.sh            # 在项目根目录或任意位置执行
-#   INCLUDE_DATA=0 ./packaging/build_release.sh   # 不包含 PhysicData 考种表
+#   bash packaging/build_release.sh            # 在项目根目录或任意位置执行
+#   INCLUDE_DATA=0 bash packaging/build_release.sh   # 不包含 PhysicData 考种表
 #
 # 产物:
 #   dist/soygp-<ver>-py3-none-any.whl           pip 安装包
@@ -14,7 +14,7 @@ PKG_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$PKG_DIR/.." && pwd)"
 cd "$ROOT"
 
-VERSION=$(grep -oP '^version\s*=\s*"\K[^"]+' pyproject.toml | head -1)
+VERSION=$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' pyproject.toml | head -1)
 [ -z "$VERSION" ] && VERSION="1.0.0"
 NAME="soygp-$VERSION"
 DIST="$ROOT/dist"
@@ -34,11 +34,27 @@ cp -r soygp "$BUILD/"
 cp app.py pyproject.toml SOFTWARE.md "$BUILD/"
 [ -f README.md ] && cp README.md "$BUILD/"
 
-# 安装/启动脚本
-for f in install.sh start.sh soygp.sh install.bat start.bat soygp.bat requirements.txt INSTALL.md; do
+# Windows 批处理: 强制 CRLF
+copy_bat() {
+    # 去掉已有 \r 再统一加 CRLF
+    sed 's/\r$//' "$1" | sed 's/$/\r/' > "$2"
+}
+
+# shell 脚本: 强制 LF (从 Windows 检出时可能是 CRLF)
+copy_sh() {
+    sed 's/\r$//' "$1" > "$2"
+    chmod +x "$2"
+}
+
+for f in install.sh start.sh soygp.sh; do
+    [ -f "$PKG_DIR/$f" ] && copy_sh "$PKG_DIR/$f" "$BUILD/$f"
+done
+for f in install.bat start.bat soygp.bat; do
+    [ -f "$PKG_DIR/$f" ] && copy_bat "$PKG_DIR/$f" "$BUILD/$f"
+done
+for f in requirements.txt INSTALL.md; do
     [ -f "$PKG_DIR/$f" ] && cp "$PKG_DIR/$f" "$BUILD/"
 done
-chmod +x "$BUILD"/*.sh
 
 # 模型与产物
 mkdir -p "$BUILD/outputs/models" "$BUILD/outputs/preprocessors" "$BUILD/outputs/tassel_gwas"
@@ -54,17 +70,27 @@ if [ "${INCLUDE_DATA:-1}" != "0" ] && [ -d PhysicData ]; then
     cp PhysicData/*.xlsx "$BUILD/PhysicData/" 2>/dev/null || true
 fi
 
-# 占位目录
 mkdir -p "$BUILD/data"
 
-echo "[3/4] 打包 zip ..."
+echo "[3/4] 打包 zip (保留 .sh 可执行权限) ..."
 python - "$BUILD" "$DIST/$NAME-portable.zip" <<'PY'
-import os, sys, shutil
+import os, sys, zipfile
+
 build, out = sys.argv[1], sys.argv[2]
 base = os.path.dirname(build)
 if os.path.exists(out):
     os.remove(out)
-shutil.make_archive(out[:-4], "zip", base, os.path.basename(build))
+
+with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+    for root, _, files in os.walk(build):
+        for f in sorted(files):
+            fp = os.path.join(root, f)
+            arc = os.path.relpath(fp, base)
+            zi = zipfile.ZipInfo.from_file(fp, arc)
+            zi.external_attr = ((0o100755 if f.endswith(".sh") else 0o100644) << 16)
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            with open(fp, "rb") as fh, z.open(zi, "w") as dst:
+                dst.write(fh.read())
 print(f"      {out}  ({os.path.getsize(out)/1024/1024:.1f} MB)")
 PY
 
