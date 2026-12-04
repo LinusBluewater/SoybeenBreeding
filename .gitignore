@@ -56,3 +56,4 @@ PythonProject/outputs/tassel_gwas/physic_kin*
 # 构建产物
 PythonProject/dist/
 PythonProject/build/
+*.egg-info/
