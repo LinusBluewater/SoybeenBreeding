@@ -29,6 +29,15 @@ python -m pip install -U pip -q
 pip install -r requirements.txt
 if errorlevel 1 goto :err
 
+REM 可选: 桌面窗口组件
+echo [2.5/3] 安装桌面窗口组件 (可选) ...
+pip install pywebview >nul 2>nul
+if errorlevel 1 (
+    echo       [提示] pywebview 安装失败, 将使用浏览器模式 start.bat
+) else (
+    echo       桌面窗口可用: start_desktop.bat
+)
+
 echo [3/3] 完成
 echo.
 echo 启动图形界面:  start.bat

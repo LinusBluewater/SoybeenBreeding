@@ -31,7 +31,7 @@ mkdir -p "$BUILD"
 
 # 代码
 cp -r soygp "$BUILD/"
-cp app.py pyproject.toml SOFTWARE.md "$BUILD/"
+cp app.py desktop.py pyproject.toml SOFTWARE.md "$BUILD/"
 [ -f README.md ] && cp README.md "$BUILD/"
 
 # Windows 批处理: 强制 CRLF
@@ -46,10 +46,10 @@ copy_sh() {
     chmod +x "$2"
 }
 
-for f in install.sh start.sh soygp.sh; do
+for f in install.sh start.sh start_desktop.sh soygp.sh; do
     [ -f "$PKG_DIR/$f" ] && copy_sh "$PKG_DIR/$f" "$BUILD/$f"
 done
-for f in install.bat start.bat soygp.bat; do
+for f in install.bat start.bat start_desktop.bat soygp.bat; do
     [ -f "$PKG_DIR/$f" ] && copy_bat "$PKG_DIR/$f" "$BUILD/$f"
 done
 for f in requirements.txt INSTALL.md; do

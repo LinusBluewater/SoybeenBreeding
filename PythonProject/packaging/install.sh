@@ -35,6 +35,14 @@ echo "[2/3] 安装依赖 (可能需要几分钟) ..."
 python -m pip install -U pip -q
 pip install -r requirements.txt
 
+# 可选: 桌面窗口组件 (失败不影响使用, 会自动回退浏览器)
+echo "[2.5/3] 安装桌面窗口组件 (可选) ..."
+if pip install pywebview >/dev/null 2>&1; then
+    echo "      桌面窗口可用: ./start_desktop.sh"
+else
+    echo "      [提示] pywebview 安装失败, 将使用浏览器模式 (./start.sh)"
+fi
+
 # 旧系统 glibc 检查: sklearn 需要较新的 libstdc++
 if ! python -c "import sklearn" 2>/dev/null; then
     echo "[警告] sklearn 导入失败 (通常是系统 libstdc++ 过旧)。"

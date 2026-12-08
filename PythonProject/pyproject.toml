@@ -18,7 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 xgb = ["xgboost"]
-gui = ["streamlit>=1.30"]
+gui = ["streamlit>=1.30", "pywebview"]
 
 [project.scripts]
 soygp = "soygp.cli:main"

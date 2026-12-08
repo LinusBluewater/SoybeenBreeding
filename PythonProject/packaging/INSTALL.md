@@ -25,9 +25,13 @@
    - Windows：双击 `install.bat`
    - Linux/macOS：`bash install.sh`
      （若提示 Permission denied，先执行 `chmod +x *.sh`）
-3. **启动图形界面**：
-   - Windows：双击 `start.bat` → 浏览器打开 http://localhost:8501
-   - Linux/macOS：`bash start.sh` → 浏览器打开 http://localhost:8501
+3. **启动图形界面**（二选一）：
+   - **桌面窗口**（推荐，无需浏览器）：
+     - Windows：双击 `start_desktop.bat`
+     - Linux/macOS：`bash start_desktop.sh`
+   - **浏览器模式**：
+     - Windows：双击 `start.bat` → http://localhost:8501
+     - Linux/macOS：`bash start.sh` → http://localhost:8501
 4. **命令行使用**：
    - Windows：`soygp.bat info`
    - Linux/macOS：`bash soygp.sh info`

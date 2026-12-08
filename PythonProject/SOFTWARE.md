@@ -23,6 +23,11 @@
 ### 启动
 
 ```bash
+# 桌面窗口模式 (无需浏览器, 需 pywebview)
+python desktop.py               # 或打包版: start_desktop.bat / start_desktop.sh
+python desktop.py --browser     # 强制使用浏览器
+
+# 浏览器模式 (服务器推荐)
 # Linux / macOS
 ./run_gui.sh                    # 默认 http://localhost:8501
 PORT=8600 ./run_gui.sh          # 自定义端口
