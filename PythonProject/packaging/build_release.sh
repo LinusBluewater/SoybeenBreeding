@@ -71,6 +71,11 @@ if [ "${INCLUDE_DATA:-1}" != "0" ] && [ -d PhysicData ]; then
 fi
 
 mkdir -p "$BUILD/data"
+# 内置默认候选亲本基因型 (426 品种 × 50009 SNP, 压缩后约 5MB)
+if [ -f data/geno_600.csv ]; then
+    cp data/geno_600.csv "$BUILD/data/"
+    echo "      已打包默认基因型: data/geno_600.csv"
+fi
 
 echo "[3/4] 打包 zip (保留 .sh 可执行权限) ..."
 python - "$BUILD" "$DIST/$NAME-portable.zip" <<'PY'

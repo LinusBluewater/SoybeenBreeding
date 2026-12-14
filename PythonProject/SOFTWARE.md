@@ -194,6 +194,7 @@ python -m soygp design --geno data/geno_600.csv -o 推荐组合.csv
 
 **输入数据要求**
 - 基因型：VCF（比对 Wm82.gnm2）或矩阵 CSV（列名 chrX_pos，0/1/2）
+- 安装包内置默认候选基因型 `data/geno_600.csv`（426 品种），可在界面选择「使用现有数据」
 - 表型：考种表 xlsx（列映射见 `soygp/config.py` 的 `YEAR_SOURCES`）
 
 **已知限制**

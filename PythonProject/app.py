@@ -128,7 +128,7 @@ def page_predict():
     st.header("性状预测")
     st.caption("基因型 → 6 个性状预测值。VCF 需比对到 Wm82.gnm2（系统会自动校验）")
 
-    path, name = genotype_input("predict")
+    path, name = genotype_input("predict", allow_default=True)
     c1, c2 = st.columns([2, 1])
     with c1:
         traits = st.multiselect("预测性状", TRAITS, default=TRAITS)
