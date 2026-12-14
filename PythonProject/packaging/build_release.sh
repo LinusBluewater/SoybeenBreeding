@@ -27,6 +27,13 @@ pip wheel . --no-deps -w "$DIST" >/dev/null
 echo "      $(ls "$DIST"/soygp-"$VERSION"-*.whl 2>/dev/null | tail -1)"
 
 echo "[2/4] 组装绿色版目录 ..."
+# 必需文件检查 (缺一即中止, 避免打出残缺包)
+for f in install.sh start.sh start_desktop.sh soygp.sh          install.bat start.bat start_desktop.bat soygp.bat          requirements.txt INSTALL.md; do
+    if [ ! -f "$PKG_DIR/$f" ]; then
+        echo "[错误] 缺少必需文件: $PKG_DIR/$f" >&2
+        exit 1
+    fi
+done
 mkdir -p "$BUILD"
 
 # 代码
@@ -97,6 +104,21 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
             with open(fp, "rb") as fh, z.open(zi, "w") as dst:
                 dst.write(fh.read())
 print(f"      {out}  ({os.path.getsize(out)/1024/1024:.1f} MB)")
+PY
+
+echo "[4/4] 校验 zip 完整性 ..."
+python - "$DIST/$NAME-portable.zip" <<'PY'
+import sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+names = set(z.namelist())
+need = ["install.sh", "start.sh", "start_desktop.sh", "soygp.sh",
+        "install.bat", "start.bat", "start_desktop.bat", "soygp.bat",
+        "requirements.txt", "INSTALL.md", "app.py", "desktop.py",
+        "soygp/cli.py", "outputs/final_snp_list.txt"]
+missing = [n for n in need if f"soygp-1.0.0/{n}" not in names]
+if missing:
+    print("[错误] zip 缺少:", missing); sys.exit(1)
+print(f"      zip 校验通过 ({len(names)} 个条目)")
 PY
 
 echo "[4/4] 完成"
